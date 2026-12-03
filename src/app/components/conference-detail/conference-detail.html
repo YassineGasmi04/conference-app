@@ -1,0 +1,70 @@
+<section class="container py-5">
+  @if (conference(); as conf) {
+    <a class="btn btn-link px-0 mb-3" routerLink="/">
+      <i class="bi bi-arrow-left me-2"></i>Retour aux conférences
+    </a>
+
+    <article class="card border-0 shadow-sm overflow-hidden">
+      <div class="row g-0">
+        <div class="col-lg-5">
+          <img class="conference-image w-100 h-100" [src]="conf.picture" [alt]="conf.title" />
+        </div>
+        <div class="col-lg-7">
+          <div class="card-body p-4 p-lg-5">
+            <span class="badge rounded-pill text-bg-primary mb-3">Conférence #{{ conf.id }}</span>
+            <h1 class="fw-bold mb-4">{{ conf.title }}</h1>
+
+            <ul class="list-unstyled text-body-secondary mb-4">
+              <li class="mb-3">
+                <i class="bi bi-calendar-event me-2 text-primary"></i>
+                {{ conf.date | date: 'EEEE d MMMM yyyy' }}
+              </li>
+              <li class="mb-3">
+                <i class="bi bi-geo-alt me-2 text-primary"></i>{{ conf.adress }}
+              </li>
+              <li>
+                <i class="bi bi-people me-2 text-primary"></i>
+                {{ conf.available_Places }} place(s) disponible(s)
+              </li>
+            </ul>
+
+            <h2 class="h5 fw-semibold">Organisateurs</h2>
+            @if (conf.organizers.length) {
+              <div class="d-flex flex-wrap gap-3 mb-4">
+                @for (organizer of conf.organizers; track organizer.id) {
+                  <div class="organizer d-flex align-items-center gap-2">
+                    <img [src]="organizer.picture" [alt]="organizer.name" />
+                    <div>
+                      <div class="fw-semibold">{{ organizer.name }}</div>
+                      <a class="small" [href]="'mailto:' + organizer.email">{{ organizer.email }}</a>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="text-body-secondary mb-4">Aucun organisateur renseigné.</p>
+            }
+
+            <button
+              class="btn btn-primary"
+              [disabled]="conf.available_Places === 0"
+              (click)="reserve(conf.id)"
+            >
+              @if (conf.available_Places === 0) {
+                Conférence complète
+              } @else {
+                <i class="bi bi-ticket-perforated me-2"></i>Réserver une place
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  } @else {
+    <div class="alert alert-warning" role="alert">
+      <h1 class="h4">Conférence introuvable</h1>
+      <p class="mb-3">Aucune conférence ne correspond à cet identifiant.</p>
+      <a class="btn btn-outline-primary" routerLink="/">Retour aux conférences</a>
+    </div>
+  }
+</section>

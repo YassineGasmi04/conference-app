@@ -1,73 +1,18 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { Conference } from '../../models/conference';
-import { ORGANIZERS } from '../../data/organizers';
+import { RouterLink } from '@angular/router';
 import { OrganizerList } from '../organizer-list/organizer-list';
+import { ConferenceService } from '../../services/conference.service';
 
 @Component({
   selector: 'app-home',
-  imports: [DatePipe, OrganizerList],
+  imports: [DatePipe, OrganizerList, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
-  // Liste statique des conférences (Signal)
-  readonly conferences = signal<Conference[]>([
-    {
-      id: 1,
-      picture: 'images/angular.svg',
-      title: 'Angular Summit 2026',
-      date: new Date('2026-12-10'),
-      adress: 'Esprit, Ariana – Tunis',
-      available_Places: 45,
-      organizers: [ORGANIZERS[0], ORGANIZERS[1]],
-    },
-    {
-      id: 2,
-      picture: 'images/ia.svg',
-      title: "Intelligence Artificielle & Avenir",
-      date: new Date('2026-12-18'),
-      adress: 'Cité de la Culture, Tunis',
-      available_Places: 12,
-      organizers: [ORGANIZERS[2]],
-    },
-    {
-      id: 3,
-      picture: 'images/cloud.svg',
-      title: 'Cloud & DevOps Days',
-      date: new Date('2027-01-08'),
-      adress: 'Technopole El Ghazala, Ariana',
-      available_Places: 0,
-      organizers: [],
-    },
-    {
-      id: 4,
-      picture: 'images/securite.svg',
-      title: 'Cybersécurité : défis 2027',
-      date: new Date('2027-01-22'),
-      adress: 'Palais des Congrès, Tunis',
-      available_Places: 80,
-      organizers: [ORGANIZERS[1], ORGANIZERS[3], ORGANIZERS[4]],
-    },
-    {
-      id: 5,
-      picture: 'images/data.svg',
-      title: 'Big Data & Analytics Forum',
-      date: new Date('2027-02-05'),
-      adress: 'Hôtel Mövenpick, Sousse',
-      available_Places: 7,
-      organizers: [ORGANIZERS[3]],
-    },
-    {
-      id: 6,
-      picture: 'images/mobile.svg',
-      title: 'Mobile Dev Conference',
-      date: new Date('2027-02-19'),
-      adress: 'Novotel, Sfax',
-      available_Places: 30,
-      organizers: [ORGANIZERS[0], ORGANIZERS[4]],
-    },
-  ]);
+  private readonly conferenceService = inject(ConferenceService);
+  readonly conferences = this.conferenceService.conferences;
 
   // Texte de recherche (Signal)
   readonly search = signal('');
@@ -91,14 +36,7 @@ export class Home {
     this.search.set((event.target as HTMLInputElement).value);
   }
 
-  // Exemple d'Event Binding + update() : réserver une place
   reserve(id: number) {
-    this.conferences.update((list) =>
-      list.map((c) =>
-        c.id === id && c.available_Places > 0
-          ? { ...c, available_Places: c.available_Places - 1 }
-          : c,
-      ),
-    );
+    this.conferenceService.reserve(id);
   }
 }

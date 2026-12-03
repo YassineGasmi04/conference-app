@@ -69,6 +69,7 @@
 
           <div class="card-body d-flex flex-column">
             <h5 class="card-title fw-semibold">{{ conf.title }}</h5>
+            <p class="small text-body-secondary">Référence : {{ conf.id }}</p>
 
             <ul class="list-unstyled small text-body-secondary mb-3">
               <li class="mb-1">
@@ -116,6 +117,9 @@
                 Réserver
               </button>
             </div>
+            <a class="btn btn-sm btn-outline-primary mt-3" [routerLink]="['/conference', conf.id]">
+              Voir les détails
+            </a>
           </div>
         </article>
       </div>
